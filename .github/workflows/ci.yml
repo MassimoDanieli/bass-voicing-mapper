@@ -13,6 +13,19 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: never
+
   test-and-build:
     runs-on: ubuntu-latest
     steps:
@@ -26,6 +39,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Check the release policy
+        run: node scripts/release-policy.mjs
       - name: Save the tested site for preview or release
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -81,3 +96,6 @@ jobs:
             echo "Tests and build passed for [$GITHUB_SHA]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)."
             echo "Cloudflare Worker version: $version"
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify the published release
+        timeout-minutes: 5
+        run: node scripts/release-policy.mjs --live --artifact
