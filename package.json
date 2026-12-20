@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "test": "vitest run",
     "preview": "vite preview",
-    "deploy": "npm run build && wrangler deploy"
+    "check:deploy": "npm test && npm run build && wrangler deploy --dry-run"
   },
   "dependencies": {
     "react": "^19.2.0",
