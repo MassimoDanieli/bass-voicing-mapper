@@ -46,18 +46,20 @@ npm test
 The music-engine tests cover chord aliases, invalid input, harmonic omission
 priorities, slash bass notes, enharmonic spelling, and the default progression.
 
-## Deploy to Cloudflare Workers
+## Production and previews
 
-1. Connect this GitHub repository in Cloudflare Workers & Pages.
-2. Use `npm run build` as the build command.
-3. Use `npx wrangler deploy` as the deploy command.
-4. Add the custom domain `bass-voicing-mapper.massimodanieli.com` to the Worker.
+GitHub Actions tests the project and stores `dist/` in a site artifact for
+seven days. On a pull request, download that artifact and serve the extracted
+folder locally with `python3 -m http.server 8080`. The PR job has no deploy step.
 
-You can also deploy from a configured terminal with:
+Only a push to the current tip of `main` may publish the tested artifact to
+`bass-voicing-mapper.massimodanieli.com`. Configure `CLOUDFLARE_API_TOKEN`
+for the production job. Keep Cloudflare's Git integration in dry-run mode
+for both production and other branches to avoid duplicate releases.
 
-```bash
-npm run deploy
-```
+The job summary links the Git commit to the Cloudflare version ID. Check
+that ID in Workers before rolling back. The version tag is the short commit
+and its message includes the full SHA, Actions run ID and attempt.
 
 ## Music notation
 
