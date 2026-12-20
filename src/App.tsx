@@ -27,6 +27,7 @@ import { Link, navigate, useRoute } from "./router";
 import Help from "./pages/Help";
 import Repertoire from "./pages/Repertoire";
 import SavedSongs, { type SavedSong } from "./pages/SavedSongs";
+import { restoreSongs } from "./songStorage";
 
 function colorForRole(role: DegreeRole) {
   if (role === "bass") return "root";
@@ -42,7 +43,7 @@ const clampFret = (value:number) => Number.isFinite(value) ? Math.max(0,Math.min
 function readSavedSongs():SavedSong[] {
   try {
     const raw = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "[]");
-    return Array.isArray(raw) ? raw as SavedSong[] : [];
+    return restoreSongs(raw);
   } catch { return []; }
 }
 
