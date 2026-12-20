@@ -24,6 +24,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Enforce npm advisory policy
+        run: npm audit --audit-level=high
       - run: npm test
       - run: npm run build
       - name: Record the locked npm dependency inventory
